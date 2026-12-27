@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Stitch & Sew" />
+  <title>Stitch &amp; Sew — Shop Manager</title>
+  <style>
+    :root {
+      --bg: #f6f7f5;
+      --card: #ffffff;
+      --ink: #16201b;
+      --muted: #5c6b63;
+      --line: #e2e8e4;
+      --accent: #1f6f54;
+      --accent-soft: #e6f3ed;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --info: #1d4ed8;
+      --info-soft: #dbeafe;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    .brand small { color: var(--muted); font-size: 12px; }
+    select, input, textarea, button {
+      font: inherit;
+    }
+    .role-select {
+      border: 1px solid var(--line);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 999px;
+    }
+    main { max-width: 680px; margin: 0 auto; padding: 14px 16px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .stat label { display: block; font-size: 12px; color: var(--muted); }
+    .stat strong { display: block; font-size: 20px; margin-top: 4px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 15px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .order-item {
+      border-top: 1px solid var(--line);
+      padding: 12px 0;
+    }
+    .order-item:first-child { border-top: 0; padding-top: 0; }
+    .meta { color: var(--muted); font-size: 13px; margin-top: 3px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .b-Measured, .b-Cutting { background: var(--warn-soft); color: var(--warn); }
+    .b-Stitching { background: var(--info-soft); color: var(--info); }
+    .b-Ready, .b-Delivered { background: var(--ok-soft); color: var(--ok); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; width: 100%; }
+    .btn-soft { background: var(--accent-soft); color: var(--accent); font-size: 13px; padding: 8px 10px; }
+    .btn-outline { background: #fff; border: 1px solid var(--line); color: var(--ink); font-size: 13px; padding: 8px 10px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .search {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 14px;
+      background: #fff;
+      margin-bottom: 12px;
+    }
+    .bill-box {
+      border: 1px dashed #b7c6bd;
+      border-radius: 12px;
+      padding: 14px;
+      background: #fcfdfb;
+    }
+    .bill-line { display: flex; justify-content: space-between; margin: 6px 0; font-size: 14px; }
+    .bill-total { font-weight: 700; font-size: 16px; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+    nav.bottom {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: #fff;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    nav.bottom button {
+      background: none;
+      border: 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    nav.bottom button.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      background: #16201b;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 30;
+    }
+    .toast.show { opacity: 1; }
+    @media print {
+      header, nav.bottom, .no-print, .toast { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { border: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Stitch &amp; Sew</h1>
+      <small>Demo (Local Phone Storage)</small>
+    </div>
+    <select id="roleSelect" class="role-select" aria-label="Role view">
+      <option value="owner">Owner / Wife</option>
+      <option value="staff">Staff</option>
+    </select>
+  </header>
+
+  <main>
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="stats" id="statsGrid"></div>
+      <div class="card">
+        <div class="row">
+          <h2>Recent Orders</h2>
+          <button class="btn btn-outline" id="resetDemoBtn" type="button">Reset Demo</button>
+        </div>
+        <div id="dashboardOrders"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: NEW ORDER -->
+    <section id="tab-new" class="tab-panel">
+      <div class="card">
+        <h2>New Tailoring Order &amp; Sale</h2>
+        <form id="orderForm">
+          <div class="grid-2">
+            <div class="field">
+              <label>Customer Name</label>
+              <input name="customer" required placeholder="e.g. Amina Yusuf" />
+            </div>
+            <div class="field">
+              <label>Phone / WhatsApp</label>
+              <input name="phone" required placeholder="e.g. 9607771234" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Garment Type</label>
+              <select name="garment">
+                <option>Salwar Kameez / Suit</option>
+                <option>Abaya / Dress</option>
+                <option>Shirt / Kurta</option>
+                <option>Alteration</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Due Date</label>
+              <input type="date" name="dueDate" required />
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>Length</label><input name="len" placeholder='42"' /></div>
+            <div class="field"><label>Chest</label><input name="chest" placeholder='38"' /></div>
+            <div class="field"><label>Waist</label><input name="waist" placeholder='33"' /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Total Price</label>
+              <input type="number" step="0.01" name="total" required placeholder="100" />
+            </div>
+            <div class="field">
+              <label>Advance Paid</label>
+              <input type="number" step="0.01" name="advance" value="0" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Notes</label>
+            <textarea name="notes" rows="2" placeholder="Lining, embroidery, fitting notes..."></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit">Save &amp; Open Bill</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: CUSTOMERS / STATUS -->
+    <section id="tab-customers" class="tab-panel">
+      <input id="searchInput" class="search" placeholder="Search customer name, phone, or #ID..." />
+      <div class="card">
+        <h2>Customer Status Updates</h2>
+        <div id="customerOrders"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BILLING -->
+    <section id="tab-billing" class="tab-panel">
+      <div class="card">
+        <div class="row no-print" style="margin-bottom:10px;">
+          <h2 style="margin:0;">Bill / Receipt</h2>
+          <select id="billSelect" class="role-select"></select>
+        </div>
+        <div id="billContainer" class="bill-box"></div>
+        <div class="actions no-print">
+          <button class="btn btn-primary" id="whatsappBtn" type="button">Share via WhatsApp</button>
+          <button class="btn btn-outline" style="flex:1;" onclick="window.print()" type="button">Print / Save PDF</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom">
+    <button class="active" data-tab="dashboard">Dashboard</button>
+    <button data-tab="new">New Order</button>
+    <button data-tab="customers">Updates</button>
+    <button data-tab="billing">Billing</button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STATUSES = ["Measured", "Cutting", "Stitching", "Ready", "Delivered"];
+    const STORAGE_KEY = "stitch_sew_demo_v1";
+    const SEED = [
+      { id: 1042, customer: "Sarah Khan", phone: "9607112233", garment: "Salwar Kameez / Suit", dueDate: "2026-12-28", len: '42"', chest: '38"', waist: '33"', total: 85, advance: 30, status: "Ready", notes: "Full lining" },
+      { id: 1041, customer: "Michael Chen", phone: "9607445566", garment: "Shirt / Kurta", dueDate: "2026-12-29", len: '29"', chest: '40"', waist: '35"', total: 60, advance: 60, status: "Stitching", notes: "Slim fit" },
+      { id: 1040, customer: "Amina Yusuf", phone: "9607998877", garment: "Abaya / Dress", dueDate: "2026-12-30", len: '56"', chest: '37"', waist: '32"', total: 110, advance: 40, status: "Cutting", notes: "Cuff buttons" }
+    ];
+
+    let orders = loadOrders();
+    let selectedBillId = orders[0]?.id;
+
+    function loadOrders() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return structuredClone(SEED);
+    }
+    function saveOrders() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(orders)); } catch (_) {}
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1800);
+    }
+    function balance(o) {
+      return Math.max(0, Number(o.total || 0) - Number(o.advance || 0));
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
+      document.querySelectorAll("nav.bottom button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      render();
+    }
+
+    function renderStats() {
+      const role = document.getElementById("roleSelect").value;
+      const totalSales = orders.reduce((s, o) => s + Number(o.total || 0), 0);
+      const pendingBal = orders.reduce((s, o) => s + balance(o), 0);
+      const readyCount = orders.filter(o => o.status === "Ready").length;
+      const activeCount = orders.filter(o => o.status !== "Delivered").length;
+
+      const grid = document.getElementById("statsGrid");
+      if (role === "owner") {
+        grid.innerHTML = `
+          <div class="stat"><label>Total Sales (Demo)</label><strong>$${totalSales.toFixed(2)}</strong></div>
+          <div class="stat"><label>Balance to Collect</label><strong>$${pendingBal.toFixed(2)}</strong></div>
+          <div class="stat"><label>Active Orders</label><strong>${activeCount}</strong></div>
+          <div class="stat"><label>Ready for Pickup</label><strong>${readyCount}</strong></div>
+        `;
+      } else {
+        grid.innerHTML = `
+          <div class="stat"><label>Active Orders</label><strong>${activeCount}</strong></div>
+          <div class="stat"><label>Ready for Pickup</label><strong>${readyCount}</strong></div>
+        `;
+      }
+    }
+
+    function renderDashboard() {
+      const el = document.getElementById("dashboardOrders");
+      el.innerHTML = orders.map(o => `
+        <div class="order-item">
+          <div class="row">
+            <strong>#${o.id} · ${o.customer}</strong>
+            <span class="badge b-${o.status}">${o.status}</span>
+          </div>
+          <div class="meta">${o.garment} · Due ${o.dueDate} · Total $${Number(o.total).toFixed(2)} (Bal $${balance(o).toFixed(2)})</div>
+        </div>
+      `).join("") || `<div class="meta">No orders yet.</div>`;
+    }
+
+    function renderCustomers() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const filtered = orders.filter(o =>
+        String(o.id).includes(q) ||
+        o.customer.toLowerCase().includes(q) ||
+        o.phone.toLowerCase().includes(q)
+      );
+      const el = document.getElementById("customerOrders");
+      el.innerHTML = filtered.map(o => {
+        const idx = STATUSES.indexOf(o.status);
+        const next = STATUSES[Math.min(STATUSES.length - 1, idx + 1)];
+        return `
+          <div class="order-item">
+            <div class="row">
+              <strong>#${o.id} · ${o.customer}</strong>
+              <span class="badge b-${o.status}">${o.status}</span>
+            </div>
+            <div class="meta">${o.phone} · ${o.garment} · Bal $${balance(o).toFixed(2)}</div>
+            <div class="actions">
+              ${o.status !== "Delivered" ? `<button class="btn btn-soft" onclick="advanceStatus(${o.id})">Move to ${next}</button>` : ""}
+              <button class="btn btn-outline" onclick="openBill(${o.id})">View Bill</button>
+            </div>
+          </div>
+        `;
+      }).join("") || `<div class="meta">No matching customers.</div>`;
+    }
+
+    function renderBilling() {
+      const sel = document.getElementById("billSelect");
+      sel.innerHTML = orders.map(o => `<option value="${o.id}" ${o.id === selectedBillId ? "selected" : ""}>#${o.id} — ${o.customer}</option>`).join("");
+      const o = orders.find(x => x.id === selectedBillId) || orders[0];
+      const box = document.getElementById("billContainer");
+      if (!o) { box.innerHTML = "No bill available."; return; }
+      box.innerHTML = `
+        <div class="row" style="margin-bottom:8px;">
+          <strong>STITCH &amp; SEW TAILORING</strong>
+          <span class="badge b-${o.status}">${o.status}</span>
+        </div>
+        <div class="meta">Receipt #${o.id} · Customer: ${o.customer} (${o.phone}) · Due: ${o.dueDate}</div>
+        <div class="meta" style="margin-top:4px;">Measurements: L ${o.len || "-"} · C ${o.chest || "-"} · W ${o.waist || "-"}</div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:10px 0;">
+        <div class="bill-line"><span>${o.garment}</span><strong>$${Number(o.total).toFixed(2)}</strong></div>
+        <div class="bill-line"><span>Advance Paid</span><span>-$${Number(o.advance).toFixed(2)}</span></div>
+        <div class="bill-line bill-total"><span>Balance Due</span><span>$${balance(o).toFixed(2)}</span></div>
+        ${o.notes ? `<div class="meta" style="margin-top:8px;">Notes: ${o.notes}</div>` : ""}
+      `;
+    }
+
+    function advanceStatus(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      const i = STATUSES.indexOf(o.status);
+      if (i < STATUSES.length - 1) o.status = STATUSES[i + 1];
+      saveOrders();
+      toast(`Order #${id} → ${o.status}`);
+      render();
+    }
+
+    function openBill(id) {
+      selectedBillId = id;
+      switchTab("billing");
+    }
+
+    function render() {
+      renderStats();
+      renderDashboard();
+      renderCustomers();
+      renderBilling();
+    }
+
+    document.querySelectorAll("nav.bottom button").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.getElementById("roleSelect").addEventListener("change", render);
+    document.getElementById("searchInput").addEventListener("input", renderCustomers);
+    document.getElementById("billSelect").addEventListener("change", e => { selectedBillId = Number(e.target.value); renderBilling(); });
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      orders = structuredClone(SEED);
+      selectedBillId = orders[0].id;
+      saveOrders();
+      toast("Demo data reset");
+      render();
+    });
+
+    document.getElementById("orderForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const nextId = (orders.reduce((m, x) => Math.max(m, x.id), 1042) || 1042) + 1;
+      const item = {
+        id: nextId,
+        customer: f.get("customer").trim(),
+        phone: f.get("phone").trim(),
+        garment: f.get("garment"),
+        dueDate: f.get("dueDate"),
+        len: f.get("len").trim(),
+        chest: f.get("chest").trim(),
+        waist: f.get("waist").trim(),
+        total: Number(f.get("total") || 0),
+        advance: Number(f.get("advance") || 0),
+        status: "Measured",
+        notes: f.get("notes").trim()
+      };
+      orders.unshift(item);
+      selectedBillId = item.id;
+      saveOrders();
+      e.target.reset();
+      toast(`Saved Order #${item.id}`);
+      switchTab("billing");
+    });
+
+    document.getElementById("whatsappBtn").addEventListener("click", () => {
+      const o = orders.find(x => x.id === selectedBillId) || orders[0];
+      if (!o) return;
+      const digits = o.phone.replace(/\D/g, "");
+      const msg = `Hi ${o.customer}, Order #${o.id} (${o.garment}) is ${o.status}. Total: $${Number(o.total).toFixed(2)}, Advance: $${Number(o.advance).toFixed(2)}, Balance Due: $${balance(o).toFixed(2)}. Due: ${o.dueDate}.`;
+      window.open(`https://wa.me/${digits}?text=${encodeURIComponent(msg)}`, "_blank");
+    });
+
+    render();
+  </script>
+</body>
+</html>
